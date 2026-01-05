@@ -1,0 +1,32 @@
+package com.example.loginregrestapi.vm
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.loginregrestapi.data.UserDto
+import com.example.loginregrestapi.data.UsersApi
+import com.example.loginregrestapi.ui.theme.UiState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+class UsersViewModel (
+    private val api: UsersApi
+
+): ViewModel() {
+    private val _state = MutableStateFlow<UiState<List<UserDto>>>(UiState.Idle)
+
+    val state: StateFlow<UiState<List<UserDto>>> = _state
+
+    fun load() {
+        _state.value = UiState.Loading
+
+        viewModelScope.launch {
+            try {
+                val users = api.getUsers()
+                _state.value = UiState.Success(users)
+            } catch (e: Exception) {
+                _state.value = UiState.Error(e.localizedMessage ?: "Hálozati hiba")
+            }
+        }
+    }
+}
